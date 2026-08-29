@@ -5,33 +5,39 @@ import Image from "next/image";
 import Link from "next/link";
 
 export default function Home() {
-  const [isDark, setIsDark] = useState(true);
+  // 1. Default to false (Light Mode)
+  const [isDark, setIsDark] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Sync state with localStorage on initial mount
   useEffect(() => {
     setMounted(true);
     const savedTheme = localStorage.getItem("theme");
-    const prefersDark = savedTheme ? savedTheme === "dark" : true;
     
-    setIsDark(prefersDark);
-    if (prefersDark) {
-      document.documentElement.classList.add("dark");
+    if (savedTheme !== null) {
+      setIsDark(savedTheme === "dark");
     } else {
-      document.documentElement.classList.remove("dark");
+      // 2. Default to light mode if no stored preference exists
+      setIsDark(false);
     }
   }, []);
 
-  const toggleTheme = () => {
-    const newThemeState = !isDark;
-    setIsDark(newThemeState);
-    if (newThemeState) {
+  // Update document root class and localStorage whenever `isDark` changes
+  useEffect(() => {
+    if (!mounted) return;
+
+    if (isDark) {
       document.documentElement.classList.add("dark");
       localStorage.setItem("theme", "dark");
     } else {
       document.documentElement.classList.remove("dark");
       localStorage.setItem("theme", "light");
     }
+  }, [isDark, mounted]);
+
+  const toggleTheme = () => {
+    setIsDark((prev) => !prev);
   };
 
   const handleLinkClick = () => setIsMobileMenuOpen(false);
@@ -48,7 +54,7 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen font-sans selection:bg-teal-500 selection:text-white text-slate-900 dark:text-slate-50 transition-colors duration-500 overflow-x-hidden">
-        
+      
       {/* BACKGROUND IMAGE LAYER */}
       <div className="fixed inset-0 -z-30 pointer-events-none">
         <Image 
@@ -110,9 +116,8 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ---------------- 1. HOME (Transparent Shape Container revealing Background Photo) ---------------- */}
+      {/* ---------------- 1. HOME ---------------- */}
       <section id="home" className="relative px-6 md:px-12 py-16 md:py-24 max-w-7xl mx-auto min-h-[calc(100vh-80px)] flex items-center">
-        {/* Transparent color shape layered behind the home content to highlight the mountain photo */}
         <div className="absolute inset-4 md:inset-8 -z-10 bg-[#e0edee]/65 dark:bg-[#132235]/65 backdrop-blur-md rounded-[2.5rem] border border-white/40 dark:border-teal-100/10 shadow-2xl transition-colors duration-500"></div>
 
         <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-center w-full flex-col-reverse flex md:grid px-4 md:px-8">
@@ -148,7 +153,7 @@ export default function Home() {
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             <div className="col-span-1 bg-white/80 dark:bg-[#132235]/85 backdrop-blur-md rounded-3xl p-8 text-center shadow-sm border border-teal-900/10 dark:border-teal-100/10 flex flex-col justify-center items-center">
-              <div className="w-24 h-24 mx-auto rounded-full bg-teal-50 dark:bg-teal-950/50 flex items-center justify-center text-3xl font-black text-teal-600 dark:text-teal-400 mb-6">NR</div>
+              <div className="w-24 h-24 mx-auto rounded-full bg-teal-50 dark:bg-teal-950/50 flex items-center justify-center text-3xl font-black text-teal-600 dark:text-teal-400 mb-6">NW</div>
               <h3 className="text-xl font-bold mb-1">Natnael Worku</h3>
               <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Addis Ababa, Ethiopia</p>
             </div>
